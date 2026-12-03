@@ -7,7 +7,7 @@ html[data-estilo="gatitos"], html[data-estilo="tinta"] { --contorno: 2.5px solid
 /* Tarjetas, celdas y botones con contorno de tinta */
 :is(html[data-estilo="gatitos"], html[data-estilo="tinta"]) :is(
   .tarjeta, .mini-app, .mini-dato, .tarjeta-dato, .materia, .tarjeta-dia, .card, .item, .chart-card, .tile,
-  .resumen-apps > *, .cuenta, .filtro, .chip, .leyendo, .libro, .acceso, .fila-sesion, .lista-orden,
+  .resumen-apps > *, .cuenta:not(.filtro .cuenta), .filtro, .chip, .leyendo, .libro, .acceso, .fila-sesion, .lista-orden,
   .resultados, .selbar, .imp-row, .estilo-opcion
 ) { border: var(--contorno) !important; box-shadow: none !important; }
 
