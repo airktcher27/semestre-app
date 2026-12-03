@@ -1,27 +1,38 @@
 <!doctype html>
-<html lang="es" data-tema="oscuro" data-paleta="tomate">
+<html lang="es" data-estilo="sereno" data-modo="oscuro" data-tema="oscuro">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Semestre</title>
-  <meta name="theme-color" content="#1e1e1e">
+  <meta name="theme-color" content="#1a1d18">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="img/icono.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="img/icono-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" id="fuentes-estilo" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Manrope:wght@400;500;600;700&display=swap">
   <script>
-    // Aplica el tema antes de pintar para que no parpadee. "negro" es el oscuro con fondo negro puro (OLED).
+    // Aplica estilo y modo antes de pintar para que no parpadee. "negro" es el oscuro con fondo negro puro (OLED).
     try {
+      const FUENTES = {
+        sereno: "family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Manrope:wght@400;500;600;700",
+        daylight: "family=Outfit:wght@300;400;500;600",
+        panel: "family=Space+Grotesk:wght@400;500;600;700&family=DotGothic16",
+      };
       const a = JSON.parse(localStorage.getItem("semestre:apariencia") || "{}");
       const raiz = document.documentElement;
-      raiz.dataset.tema = a.tema === "claro" ? "claro" : a.tema === "oscuro" || a.tema === "negro" ? "oscuro"
+      const pedido = a.estilo || localStorage.getItem("apps:estilo");
+      const estilo = FUENTES[pedido] ? pedido : "sereno";
+      const modo = a.tema === "claro" || a.tema === "oscuro" || a.tema === "negro" ? a.tema
         : (matchMedia("(prefers-color-scheme: light)").matches ? "claro" : "oscuro");
-      if (a.tema === "negro") {
-        raiz.dataset.negro = "";
-        document.querySelector('meta[name="theme-color"]').setAttribute("content", "#000000");
-      }
-      if (a.paleta) raiz.dataset.paleta = a.paleta;
+      raiz.dataset.estilo = estilo;
+      raiz.dataset.modo = modo;
+      raiz.dataset.tema = modo === "claro" ? "claro" : "oscuro";
+      document.getElementById("fuentes-estilo").href = "https://fonts.googleapis.com/css2?" + FUENTES[estilo] + "&display=swap";
+      if (a.fondo) document.querySelector('meta[name="theme-color"]').setAttribute("content", a.fondo);
     } catch {}
   </script>
+  <link rel="stylesheet" href="css/temas.css">
   <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
@@ -54,6 +65,7 @@
           <option value="prioridad">Por prioridad</option>
         </select>
       </div>
+      <div id="resumen-tareas" class="resumen-tareas"></div>
       <div class="filtros" id="filtros-tareas"></div>
       <div id="secciones"></div>
     </section>
@@ -168,18 +180,18 @@
       <h2>Ajustes</h2>
 
       <div class="ajustes-seccion">
-        <h3>Tema</h3>
+        <h3>Estilo</h3>
+        <div class="estilos-opciones" id="opciones-estilo"></div>
+      </div>
+
+      <div class="ajustes-seccion">
+        <h3>Modo <span class="sutil">(en este dispositivo)</span></h3>
         <div class="segmentado" id="opciones-tema">
           <button type="button" data-tema="auto">Automático</button>
           <button type="button" data-tema="claro">Claro</button>
           <button type="button" data-tema="oscuro">Oscuro</button>
           <button type="button" data-tema="negro">Negro</button>
         </div>
-      </div>
-
-      <div class="ajustes-seccion">
-        <h3>Paleta</h3>
-        <div class="paletas" id="opciones-paleta"></div>
       </div>
 
       <div class="ajustes-seccion">

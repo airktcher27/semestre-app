@@ -13,15 +13,22 @@ import { pintarCalendario, iniciarCalendario, exportarICS } from "./vistas/calen
 import { iniciarRecordatorios, estadoPermiso, pedirPermisoNotificaciones } from "./recordatorios.js";
 import { cerrarPopover } from "./componentes/popover.js";
 
-const PALETAS = [
-  { id: "tomate", nombre: "Tomate", color: "#dc4c3e" },
-  { id: "indigo", nombre: "Índigo", color: "#5b5fd6" },
-  { id: "esmeralda", nombre: "Esmeralda", color: "#1f9a6f" },
-  { id: "oceano", nombre: "Océano", color: "#2b7fc4" },
-  { id: "ciruela", nombre: "Ciruela", color: "#9b4fb8" },
-  { id: "ambar", nombre: "Ámbar", color: "#c9821a" },
-  { id: "grafito", nombre: "Grafito", color: "#55606e" },
+// Estilos del sistema de diseño "Apps de Mateo" (los colores están en css/temas.css).
+const ESTILOS = [
+  { id: "sereno", nombre: "Sereno", muestra: ["#f2ede3", "#33452f", "#dce3d0", "#fbf8f2"],
+    letra: "Fraunces, Georgia, serif", peso: 400,
+    fuentes: "family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Manrope:wght@400;500;600;700" },
+  { id: "daylight", nombre: "Daylight", muestra: ["#f7f5f0", "#7c84d6", "#f7de7e", "#1d2252"],
+    letra: "Outfit, system-ui, sans-serif", peso: 500,
+    fuentes: "family=Outfit:wght@300;400;500;600" },
+  { id: "panel", nombre: "Panel", muestra: ["#161714", "#ee6b2f", "#d6d9c2", "#2e2f29"],
+    letra: "'Space Grotesk', system-ui, sans-serif", peso: 600,
+    fuentes: "family=Space+Grotesk:wght@400;500;600;700&family=DotGothic16" },
 ];
+function estiloCompartido() {
+  try { const e = localStorage.getItem("apps:estilo"); if (ESTILOS.some((x) => x.id === e)) return e; } catch {}
+  return "sereno";
+}
 
 // ---------- datos ----------
 function nombreSemestreActual(fecha = new Date()) {
@@ -51,6 +58,7 @@ function datosIniciales() {
 function normalizar(d) {
   if (!d || typeof d !== "object" || !Array.isArray(d.semestres)) return datosIniciales();
   d.ajustes = { notaAprobacion: 3.0, tema: "auto", paleta: "tomate", ...(d.ajustes || {}) };
+  if (!ESTILOS.some((x) => x.id === d.ajustes.estilo)) d.ajustes.estilo = estiloCompartido();
   if (d.semestres.length === 0) d.semestres.push(semestreVacio());
   for (const s of d.semestres) {
     s.materias ||= [];
@@ -108,7 +116,7 @@ function guardar({ deshacible = false } = {}) {
 }
 
 // ---------- apariencia ----------
-// El tema es de cada dispositivo (p. ej. Negro en el celular y Claro en el PC); la paleta sí se sincroniza.
+// El modo es de cada dispositivo (p. ej. Negro en el celular y Claro en el PC); el estilo sí se sincroniza.
 // "negro" es el oscuro con fondo negro puro, para pantallas OLED: usa data-tema="oscuro" + data-negro.
 const K_TEMA = "semestre:tema";
 const TEMAS = ["auto", "claro", "oscuro", "negro"];
@@ -121,16 +129,22 @@ function temaDispositivo() {
   return TEMAS.includes(t) ? t : "auto";
 }
 function aplicarApariencia() {
-  const { paleta } = estado.datos.ajustes;
+  const estilo = ESTILOS.find((x) => x.id === estado.datos.ajustes.estilo) || ESTILOS[0];
   const tema = temaDispositivo();
-  const real = tema === "claro" ? "claro" : tema === "oscuro" || tema === "negro" ? "oscuro"
-    : matchMedia("(prefers-color-scheme: light)").matches ? "claro" : "oscuro";
+  const modo = tema !== "auto" ? tema : matchMedia("(prefers-color-scheme: light)").matches ? "claro" : "oscuro";
   const raiz = document.documentElement;
-  raiz.dataset.tema = real;
-  raiz.toggleAttribute("data-negro", tema === "negro");
-  raiz.dataset.paleta = paleta;
-  $('meta[name="theme-color"]').setAttribute("content", tema === "negro" ? "#000000" : real === "claro" ? "#f6f6f4" : "#1e1e1e");
-  try { localStorage.setItem("semestre:apariencia", JSON.stringify({ tema, paleta })); } catch {}
+  raiz.dataset.estilo = estilo.id;
+  raiz.dataset.modo = modo;
+  raiz.dataset.tema = modo === "claro" ? "claro" : "oscuro";
+  const href = `https://fonts.googleapis.com/css2?${estilo.fuentes}&display=swap`;
+  const enlace = $("#fuentes-estilo");
+  if (enlace && enlace.href !== href) enlace.href = href;
+  const fondo = getComputedStyle(raiz).getPropertyValue("--bg").trim() || "#1a1d18";
+  $('meta[name="theme-color"]').setAttribute("content", fondo);
+  try {
+    localStorage.setItem("semestre:apariencia", JSON.stringify({ tema, estilo: estilo.id, fondo }));
+    localStorage.setItem("apps:estilo", estilo.id);
+  } catch {}
 }
 matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => estado.datos && aplicarApariencia());
 
@@ -367,10 +381,9 @@ function abrirAjustes() {
 function pintarAjustesApariencia() {
   const a = estado.datos.ajustes;
   for (const b of $("#opciones-tema").children) b.setAttribute("aria-pressed", String(b.dataset.tema === temaDispositivo()));
-  $("#opciones-paleta").innerHTML = PALETAS.map(
-    (p) => `<button type="button" class="paleta-opcion" data-paleta="${p.id}" aria-pressed="${p.id === a.paleta}">
-      <span class="muestra" style="background:${p.color}"></span>${p.nombre}</button>`
-  ).join("");
+  $("#opciones-estilo").innerHTML = ESTILOS.map((x) => `<button type="button" class="estilo-opcion" data-estilo="${x.id}" aria-pressed="${x.id === a.estilo}">
+    <span class="mini" style="background:${x.muestra[0]}" aria-hidden="true"><i style="background:${x.muestra[1]}"></i><i style="background:${x.muestra[2]}"></i><i style="background:${x.muestra[3]}"></i></span>
+    <span class="nombre-estilo" style="font-family:${x.letra};font-weight:${x.peso}">${x.nombre}</span></button>`).join("");
 }
 
 function pintarAjustesNotificaciones() {
@@ -393,10 +406,10 @@ $("#opciones-tema").addEventListener("click", (e) => {
   pintarAjustesApariencia();
 });
 
-$("#opciones-paleta").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-paleta]");
+$("#opciones-estilo").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-estilo]");
   if (!b) return;
-  estado.datos.ajustes.paleta = b.dataset.paleta;
+  estado.datos.ajustes.estilo = b.dataset.estilo;
   aplicarApariencia();
   pintarAjustesApariencia();
   guardar();

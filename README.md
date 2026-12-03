@@ -3,6 +3,12 @@
 App web para llevar las materias, las notas y el promedio del semestre (ponderado por créditos).
 Funciona en el PC y en el celular, y se sincroniza cifrada con un repo privado de GitHub, igual que la app de finanzas.
 
+**Versión 0.5.0 · estilos y resumen de Tareas**
+- **Tres estilos** del sistema de diseño común de tus apps (Ajustes → Estilo): Sereno, Daylight y Panel, sincronizado entre dispositivos;
+  el **modo** (automático, claro, oscuro o negro) sigue siendo de cada dispositivo. Reemplaza a las paletas.
+- Arriba de **Tareas** (en *Todas*): la próxima entrega o parcial con la cuenta regresiva, y cuatro cifras: para hoy, atrasadas,
+  próximos 7 días y PAPA (o promedio del semestre).
+
 **Versión 0.4.2: las 3 fases completas**, con el módulo común de sincronización (el mismo de *Finanzas*, en `js/comun/`)
 - **Historial y PAPA** (Notas → *Historial y PAPA*): PAPA, PA, créditos aprobados y cursados, promedio de cada periodo y gráfica de su evolución.
   Los semestres anteriores se agregan en bloque copiando las notas definitivas del SIA. Las materias repetidas se reconocen por su código.

@@ -4,10 +4,10 @@ import {
   PRIORIDADES, TIPOS_EVALUACION, COLORES, semestre, buscarLista, buscarTarea,
   infoDestino, mismoDestino, trabajoDeTarea, preferencia, guardarPreferencia, textoRecordatorio,
 } from "../nucleo.js";
-import { hoyISO, sumarDias, fechaLarga, fechaRelativa, horaBonita, capital, atajos, DIAS_CORTOS, diaSemana, fechaCorta } from "../fechas.js";
+import { hoyISO, sumarDias, fechaLarga, fechaRelativa, horaBonita, capital, atajos, DIAS_CORTOS, diaSemana, fechaCorta, diferenciaDias } from "../fechas.js";
 import { crearComposer, ICONOS } from "../componentes/composer.js";
 import { abrirPopover } from "../componentes/popover.js";
-import { formatoNota, formatoPorcentaje } from "../calculos.js";
+import { formatoNota, formatoPorcentaje, resumenSemestre, papaConEnCurso } from "../calculos.js";
 
 let filtro = preferencia("filtroTareas", { tipo: "todas" });
 let verCompletadas = preferencia("verCompletadas", false);
@@ -76,6 +76,67 @@ export function pintarTareas() {
     html += htmlSeccion({ id: "completadas", titulo: "Completadas", tareas: hechas, mostrarFecha: true, sinAgregar: true }, hoy);
   }
   $("#secciones").innerHTML = html;
+  $("#resumen-tareas").innerHTML = filtro.tipo === "todas" ? htmlResumen(hoy) : "";
+}
+
+// ---------- resumen de arriba: la próxima entrega o parcial y cuatro cifras ----------
+const DECORADO = `<svg class="decorado" viewBox="0 0 220 150" aria-hidden="true">
+  <g class="deco-sereno" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+    <path d="M40 150C80 105 125 70 205 22"/><path d="M98 98c-22-6-36-24-35-50 25 4 39 22 35 50z"/><path d="M132 72c-3-22 7-43 32-50 4 25-9 43-32 50z"/><path d="M126 106c18-14 43-14 58 4-18 14-43 14-58-4z"/>
+  </g>
+  <g class="deco-daylight"><circle cx="160" cy="46" r="24"/><path d="M40 150l56-58 36 30 42-50 66 78z"/><path d="M96 150l64-50 34 22 46-26v54z"/></g>
+  <g class="deco-panel">${Array.from({ length: 21 }, (_, i) => `<circle cx="${70 + (i % 7) * 22}" cy="${22 + Math.floor(i / 7) * 20}" r="3"/>`).join("")}</g>
+</svg>`;
+
+function htmlResumen(hoy) {
+  const d = estado.datos;
+  const pendientes = d.tareas.filter((t) => !t.hecha);
+  const atrasadas = pendientes.filter((t) => t.fecha && t.fecha < hoy).length;
+  const deHoy = pendientes.filter((t) => t.fecha === hoy).length;
+  const hechasHoy = d.tareas.filter((t) => t.hecha && t.hechaEn && hoyISO(new Date(t.hechaEn)) === hoy).length;
+  const semana = pendientes.filter((t) => t.fecha && t.fecha > hoy && t.fecha <= sumarDias(hoy, 7)).length;
+  const ev = pendientes.filter((t) => t.evaluacion && t.fecha && t.fecha >= hoy)
+    .sort((a, b) => a.fecha.localeCompare(b.fecha) || (a.hora || "99").localeCompare(b.hora || "99"))[0];
+
+  let destacada;
+  if (ev) {
+    const n = diferenciaDias(hoy, ev.fecha);
+    const info = infoDestino(ev.destino);
+    const cifra = n === 0 ? "¡Hoy!" : n === 1 ? "Mañana" : String(n);
+    destacada = `<div class="tarjeta-destacada">${DECORADO}
+      <span class="destacada-texto">
+        <span class="etiqueta-destacada">Próxima ${escapar((TIPOS_EVALUACION[ev.evaluacion.tipo] || "evaluación").toLowerCase())}</span>
+        <span class="destacada-titulo">${escapar(ev.titulo || "(sin título)")}</span>
+        <span class="destacada-detalle">${escapar(info.nombre)} · ${escapar(fechaRelativa(ev.fecha, hoy))}${ev.hora ? `, ${escapar(horaBonita(ev.hora))}` : ""}</span>
+      </span>
+      <span class="destacada-cifra ${n <= 1 ? "palabra" : ""}">${cifra}${n > 1 ? "<small>días</small>" : ""}</span>
+    </div>`;
+  } else {
+    const total = deHoy + hechasHoy;
+    destacada = `<div class="tarjeta-destacada">${DECORADO}
+      <span class="destacada-texto">
+        <span class="etiqueta-destacada">Hoy</span>
+        <span class="destacada-titulo">${total ? (deHoy ? `Te queda${deHoy === 1 ? "" : "n"} ${deHoy} para hoy.` : "Todo listo por hoy.") : "Nada agendado para hoy."}</span>
+        <span class="destacada-detalle">Sin entregas ni parciales pendientes.</span>
+      </span>
+      <span class="destacada-cifra">${hechasHoy}<small>hechas</small></span>
+    </div>`;
+  }
+
+  const s = semestre();
+  let papa = null, promedio = null;
+  try { papa = papaConEnCurso(d.semestres, d.ajustes.notaAprobacion); } catch {}
+  try { promedio = resumenSemestre(s)?.promedio ?? null; } catch {}
+  const mini = (etiqueta, cifra, detalle, alerta = false) => `<div class="mini-dato ${alerta ? "alerta" : ""}">
+    <span class="mini-etiqueta">${etiqueta}</span><span class="mini-cifra">${cifra}</span><span class="mini-detalle">${detalle}</span></div>`;
+  const notaEtiqueta = papa !== null ? "PAPA" : "Promedio";
+  const notaCifra = formatoNota(papa !== null ? papa : promedio);
+  return `${destacada}<div class="mini-datos">
+    ${mini("Para hoy", deHoy, hechasHoy ? `${hechasHoy} hecha${hechasHoy === 1 ? "" : "s"} hoy` : "pendientes")}
+    ${mini("Atrasadas", atrasadas, atrasadas ? "por reprogramar" : "al día", atrasadas > 0)}
+    ${mini("Próximos 7 días", semana, "tareas con fecha")}
+    ${mini(notaEtiqueta, notaCifra, escapar(s?.nombre || ""))}
+  </div>`;
 }
 
 function pintarFiltros() {
