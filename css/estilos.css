@@ -850,3 +850,11 @@ html[data-estilo="panel"] .mini-etiqueta::before { content: "0" counter(mini) " 
   html[data-estilo="daylight"] .deco-daylight path { display: none; }
   html[data-estilo="daylight"] .decorado { right: 8px !important; top: 8px !important; bottom: auto !important; width: 110px !important; height: 75px !important; }
 }
+
+/* ----- Gatitos y Tinta ----- */
+html {
+  --gato-destacada: url("../img/gatos/portatil-sticker.webp");
+  --gato-pie: url("../img/gatos/bolsa-papel-sticker.webp");
+}
+:is(html[data-estilo="gatitos"], html[data-estilo="tinta"]) { --enlace: var(--ink); }
+.estilos-opciones { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)) !important; }

@@ -18,6 +18,8 @@
         sereno: "family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Manrope:wght@400;500;600;700",
         daylight: "family=Outfit:wght@300;400;500;600",
         panel: "family=Space+Grotesk:wght@400;500;600;700&family=DotGothic16",
+        gatitos: "family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800",
+        tinta: "family=Montserrat:wght@500;600;700;800&family=Nunito:wght@400;600;700;800",
       };
       const a = JSON.parse(localStorage.getItem("semestre:apariencia") || "{}");
       const raiz = document.documentElement;
@@ -32,8 +34,9 @@
       if (a.fondo) document.querySelector('meta[name="theme-color"]').setAttribute("content", a.fondo);
     } catch {}
   </script>
-  <link rel="stylesheet" href="css/temas.css?v=0.5.2">
-  <link rel="stylesheet" href="css/estilos.css?v=0.5.2">
+  <link rel="stylesheet" href="css/temas.css?v=0.6.0">
+  <link rel="stylesheet" href="css/estilos.css?v=0.6.0">
+  <link rel="stylesheet" href="css/gatitos.css?v=0.6.0">
 </head>
 <body>
   <header class="barra">
@@ -354,6 +357,6 @@
     <div class="dialogo-pie"><button type="button" class="boton primario" data-cerrar>Listo</button></div>
   </dialog>
 
-  <script type="module" src="js/app.js?v=0.5.2"></script>
+  <script type="module" src="js/app.js?v=0.6.0"></script>
 </body>
 </html>

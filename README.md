@@ -3,7 +3,16 @@
 App web para llevar las materias, las notas y el promedio del semestre (ponderado por créditos).
 Funciona en el PC y en el celular, y se sincroniza cifrada con un repo privado de GitHub, igual que la app de finanzas.
 
-**Versión 0.5.0 · estilos y resumen de Tareas**
+**Versión 0.6.0 · estilos y resumen de Tareas**
+
+**Novedades de la 0.6.0 · estilos Gatitos y Tinta**
+- Dos estilos nuevos en Ajustes → *Estilo*, cada uno con modo claro, oscuro y negro:
+  - **Gatitos**: azul tinta, durazno y blanco, letras redondeadas (Fredoka y Nunito).
+  - **Tinta**: blanco y negro, tarjetas blancas con contorno grueso y títulos en mayúsculas (Montserrat y Nunito).
+- En los dos, la barra de arriba termina en **gotas de tinta** y un gato se asoma sobre la tarjeta principal; otro aparece al final de la página.
+- Los gatos vienen de una colección de ilustraciones de uso libre (están en la carpeta de gatos, con su LEEME).
+- Sereno, Daylight y Panel siguen igual.
+
 - **Tres estilos** del sistema de diseño común de tus apps (Ajustes → Estilo): Sereno, Daylight y Panel, sincronizado entre dispositivos;
   el **modo** (automático, claro, oscuro o negro) sigue siendo de cada dispositivo. Reemplaza a las paletas.
 - Arriba de **Tareas** (en *Todas*): la próxima entrega o parcial con la cuenta regresiva, y cuatro cifras: para hoy, atrasadas,

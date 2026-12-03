@@ -24,6 +24,12 @@ const ESTILOS = [
   { id: "panel", nombre: "Panel", muestra: ["#161714", "#ee6b2f", "#d6d9c2", "#2e2f29"],
     letra: "'Space Grotesk', system-ui, sans-serif", peso: 600,
     fuentes: "family=Space+Grotesk:wght@400;500;600;700&family=DotGothic16" },
+  { id: "gatitos", nombre: "Gatitos", muestra: ["#fbf7f0", "#1e1b33", "#f9c393", "#ffffff"],
+    letra: "Fredoka, Nunito, sans-serif", peso: 600,
+    fuentes: "family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800" },
+  { id: "tinta", nombre: "Tinta", muestra: ["#ffffff", "#111111", "#e4e3de", "#111111"],
+    letra: "Montserrat, Nunito, sans-serif", peso: 800,
+    fuentes: "family=Montserrat:wght@500;600;700;800&family=Nunito:wght@400;600;700;800" },
 ];
 function estiloCompartido() {
   try { const e = localStorage.getItem("apps:estilo"); if (ESTILOS.some((x) => x.id === e)) return e; } catch {}
