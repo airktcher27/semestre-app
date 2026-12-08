@@ -858,3 +858,15 @@ html {
 }
 :is(html[data-estilo="gatitos"], html[data-estilo="tinta"]) { --enlace: var(--ink); }
 .estilos-opciones { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)) !important; }
+
+/* Umbral: «Estudiar esto» en cada tarea pendiente */
+.tarea { position: relative; }
+.tarea-estudiar {
+  align-self: center; flex: none; width: 30px; height: 30px; border-radius: 50%;
+  border: 0; background: transparent; color: var(--texto-3); cursor: pointer;
+  display: grid; place-items: center; opacity: 0; transition: opacity .15s;
+}
+.tarea:hover .tarea-estudiar, .tarea-estudiar:focus-visible { opacity: 1; }
+.tarea-estudiar:hover { color: var(--acento); background: color-mix(in srgb, var(--acento) 12%, transparent); }
+@media (hover: none) { .tarea-estudiar { opacity: .75; } }
+#dialogo-umbral { max-width: 440px; }

@@ -7,6 +7,7 @@ import {
 import { hoyISO, sumarDias, fechaLarga, fechaRelativa, horaBonita, capital, atajos, DIAS_CORTOS, diaSemana, fechaCorta, diferenciaDias } from "../fechas.js";
 import { crearComposer, ICONOS } from "../componentes/composer.js";
 import { abrirPopover } from "../componentes/popover.js";
+import { abrirEstudiar } from "../umbral.js";
 import { formatoNota, formatoPorcentaje, resumenSemestre, papaConEnCurso } from "../calculos.js";
 
 let filtro = preferencia("filtroTareas", { tipo: "todas" });
@@ -210,6 +211,7 @@ function htmlTarea(t, sec, hoy) {
       ${t.descripcion ? `<div class="tarea-desc">${escapar(t.descripcion)}</div>` : ""}
       <div class="tarea-meta">${meta.join("")}<span class="meta-destino">${escapar(info.nombre)} <span class="simbolo" style="color:${info.color}">${info.simbolo}</span></span></div>
     </div>
+    ${t.hecha ? "" : `<button type="button" class="tarea-estudiar" data-accion="estudiar" title="Estudiar esto (Umbral)" aria-label="Estudiar: ${escapar(t.titulo)}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M5 3.5v9l7-4.5z" fill="currentColor"/></svg></button>`}
   </div>`;
 }
 
@@ -312,6 +314,11 @@ export function iniciarTareas() {
     const fila = b.closest("[data-tarea]");
     switch (b.dataset.accion) {
       case "completar": completar(fila.dataset.tarea); break;
+      case "estudiar": {
+        const t = buscarTarea(fila.dataset.tarea);
+        if (t) abrirEstudiar({ tarea: t.titulo, toast });
+        break;
+      }
       case "editar": abrirComposer({ selector: selectorTarea(fila.dataset.tarea), tarea: buscarTarea(fila.dataset.tarea) }); break;
       case "anadir": abrirComposer({ selector: selectorAnadir(sec.dataset.seccion), valores: valoresParaSeccion(sec) }); break;
       case "plegar": {
