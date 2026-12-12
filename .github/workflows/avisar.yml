@@ -1,0 +1,50 @@
+# Semestre · avisos al celular. Corre cada 5 minutos (GitHub a veces lo retrasa o se salta alguno;
+# para que sea puntual, lánzalo también desde cron-job.org, como Vigía: ver README).
+# Necesita dos secretos del repositorio (Settings → Secrets and variables → Actions):
+#   SEMESTRE_TOKEN  un token con Contents: Read and write sobre semestre-datos (puede ser el mismo de la app)
+#   SEMESTRE_CLAVE  tu contraseña de cifrado de Semestre
+# Opcional: NTFY_TEMA, el tema de ntfy, si no quieres escribirlo en Ajustes de la app.
+name: Avisos de Semestre
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: avisos
+  cancel-in-progress: false
+
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            js
+            revisor
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Mandar los recordatorios de las tareas que tocan
+        run: node revisor/avisar.mjs
+        env:
+          SEMESTRE_TOKEN: ${{ secrets.SEMESTRE_TOKEN }}
+          SEMESTRE_CLAVE: ${{ secrets.SEMESTRE_CLAVE }}
+          NTFY_TEMA: ${{ secrets.NTFY_TEMA }}
+          SEMESTRE_DATOS: ${{ github.repository_owner }}/semestre-datos
+      # GitHub apaga los horarios de los repos públicos tras 60 días sin actividad.
+      - name: Mantener el horario activo
+        if: github.event_name == 'schedule'
+        run: |
+          if [ "$(date -u +%H%M)" -lt "0010" ]; then
+            gh api -X PUT "repos/${{ github.repository }}/actions/workflows/avisar.yml/enable" >/dev/null || true
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}

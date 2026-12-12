@@ -3,6 +3,13 @@
 App web para llevar las materias, las notas y el promedio del semestre (ponderado por créditos).
 Funciona en el PC y en el celular, y se sincroniza cifrada con un repo privado de GitHub, igual que la app de finanzas.
 
+**Versión 0.8.0 · avisos al celular**
+
+**Novedades de la 0.8.0 · avisos al celular aunque la app esté cerrada**
+- Un revisor en GitHub Actions manda los recordatorios de tus tareas a tu **ntfy**, con el mismo aviso que elegiste en cada una (a la hora, 15 min antes, 1 día antes…; sin hora, se cuenta desde las 8 a. m.).
+- Por privacidad, el aviso lleva **solo el título** de la tarea y cuándo es (nada de descripción ni materia). Tocarlo abre Tareas. Las de prioridad 1 llegan con prioridad alta.
+- Se configura en Ajustes → *Avisos al celular* y con dos secretos del repo (ver *Avisos al celular (una sola vez)* más abajo).
+
 **Versión 0.6.0 · estilos y resumen de Tareas**
 
 **Novedades de la 0.6.0 · estilos Gatitos y Tinta**
@@ -28,7 +35,7 @@ Funciona en el PC y en el celular, y se sincroniza cifrada con un repo privado d
 - **Entregas y parciales:** una tarea de una materia se puede ligar a uno de sus trabajos. Cuando pones la nota en la tarea, aparece también en Notas.
 - **Calendario:** vistas de mes, semana y día, con tareas y clases. Arrastra una tarea a otro día u otra hora; toca un hueco para crear una.
 - **Horario:** clases semanales por materia (salón, tipo).
-- **Recordatorios:** avisan con la app abierta o instalada. Para avisos seguros, exporta un **.ics** al calendario del celular (Ajustes o Calendario).
+- **Recordatorios:** avisan con la app abierta o instalada y, con los **avisos al celular** activos, también por ntfy con la app cerrada. También puedes exportar un **.ics** al calendario del celular (Ajustes o Calendario).
 - **Notas:** materias, trabajos con porcentaje, notas, créditos y promedio del semestre ponderado por créditos.
 - Tema automático, claro, oscuro o negro (OLED), elegido en cada dispositivo, y 7 paletas.
 
@@ -36,6 +43,20 @@ Funciona en el PC y en el celular, y se sincroniza cifrada con un repo privado d
 borra antes la carpeta `js/comun/` vieja). Al abrirla, tus datos y tu conexión con GitHub pasan solos al formato nuevo; si ya
 habías sincronizado, el archivo de `semestre-datos` se reescribe una vez en el formato nuevo con tu misma contraseña.
 Actualiza los dos dispositivos: una versión vieja ya no entiende el archivo nuevo.
+
+## Avisos al celular (una sola vez)
+
+1. **Secretos del revisor:** en `semestre-app` → *Settings → Secrets and variables → Actions* → *New repository secret*:
+   - `SEMESTRE_TOKEN`: un token con **Contents: Read and write** sobre `semestre-datos` (sirve el mismo de la app).
+   - `SEMESTRE_CLAVE`: tu contraseña de cifrado de Semestre.
+2. **Tema:** en la app, Ajustes → *Avisos al celular*, escribe tu tema de ntfy (puede ser el mismo de Vigía; si ya lo pusiste en Notas, aparece un botón para usarlo) y toca **Enviar aviso de prueba**.
+3. **Probar el revisor:** en `semestre-app` → *Actions* → *Avisos de Semestre* → *Run workflow*. Si todo está bien, el registro dice «Avisos mandados: 0» (o los que tocaban).
+4. **Puntualidad (recomendado):** el horario de GitHub (cada 5 min) a veces se atrasa o se salta. Como en Vigía, crea en **cron-job.org** un trabajo cada 5 minutos que haga
+   `POST https://api.github.com/repos/airktcher27/semestre-app/actions/workflows/avisar.yml/dispatches` con el cuerpo `{"ref":"main"}` y los encabezados
+   `Authorization: Bearer <token>`, `Accept: application/vnd.github+json`. El token necesita **Actions: Read and write** sobre `semestre-app`
+   (puedes editar el token que ya usa cron-job.org para Vigía y añadirle `semestre-app`).
+
+Cómo decide: cada recordatorio sale una sola vez, cuando llega su momento; si GitHub se atrasa, sale igual hasta 12 horas después. La primera vez que corre no manda los recordatorios viejos. Si cambias la fecha, la hora o el aviso de una tarea, vuelve a avisar en el nuevo momento; las tareas hechas no avisan. Lo que ya se mandó se guarda cifrado en `semestre-datos`. El repo es público, así que el registro de cada ejecución solo dice cuántos avisos salieron.
 
 ## Publicarla (una sola vez)
 

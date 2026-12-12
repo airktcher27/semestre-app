@@ -11,7 +11,11 @@ const sin = (obj, ...claves) => {
 export function aRegistros(d) {
   const r = [];
   const a = d.ajustes || {};
-  r.push({ col: 'ajustes', id: 'general', notaAprobacion: a.notaAprobacion, tema: a.tema, paleta: a.paleta, estilo: a.estilo });
+  r.push({
+    col: 'ajustes', id: 'general', notaAprobacion: a.notaAprobacion, tema: a.tema, paleta: a.paleta, estilo: a.estilo,
+    // Avisos al celular: los lee el revisor de GitHub Actions (revisor/avisar.mjs).
+    avisosCelular: a.avisosCelular, ntfyTema: a.ntfyTema, ntfyServidor: a.ntfyServidor, ntfyToken: a.ntfyToken,
+  });
   (d.semestres || []).forEach((s, i) => {
     r.push({ ...sin(s, 'id', 'materias', 'horario'), col: 'semestres', id: s.id, orden: i });
     (s.materias || []).forEach((m, j) => r.push({ ...sin(m, 'id'), col: 'materias', id: m.id, semestreId: s.id, orden: j }));

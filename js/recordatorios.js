@@ -1,5 +1,5 @@
-// Avisos de recordatorios. Sin servidor no hay notificaciones con la app cerrada:
-// funcionan con la app abierta (o instalada y en segundo plano mientras el navegador la mantenga viva).
+// Avisos de recordatorios en el navegador. Con la app cerrada los manda el revisor de GitHub Actions por ntfy (revisor/avisar.mjs);
+// estos funcionan con la app abierta (o instalada y en segundo plano mientras el navegador la mantenga viva).
 import { estado, preferencia, guardarPreferencia, toast } from "./nucleo.js";
 import { momentoRecordatorio, horaBonita, fechaRelativa } from "./fechas.js";
 

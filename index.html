@@ -226,6 +226,24 @@
       </div>
 
       <div class="ajustes-seccion">
+        <h3>Avisos al celular <span class="sutil">(con la app cerrada)</span></h3>
+        <form id="form-ntfy" onsubmit="return false">
+          <label class="casilla"><input type="checkbox" name="activos"> Mandarme los recordatorios de las tareas por ntfy, aunque Semestre esté cerrada</label>
+          <div class="fila-campos">
+            <label class="campo"><span>Tema de ntfy</span><input type="text" name="tema" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="el mismo de Vigía, por ejemplo"></label>
+            <label class="campo"><span>Servidor</span><input type="text" name="servidor" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://ntfy.sh"></label>
+          </div>
+          <label class="campo"><span>Token de ntfy <span class="sutil">(solo si tu servidor lo pide)</span></span><input type="password" name="token" autocomplete="off"></label>
+          <p class="info-sync" id="info-ntfy"></p>
+          <div class="botones-fila">
+            <button type="button" class="boton oculto" id="boton-usar-tema"></button>
+            <button type="button" class="boton" id="boton-probar-ntfy">Enviar aviso de prueba</button>
+          </div>
+          <p class="ayuda" style="font-size:12.5px;color:var(--texto-3);margin:8px 0 0">Los manda un revisor en GitHub cada pocos minutos, con el mismo aviso que elegiste en cada tarea. Por privacidad solo dicen el <b>título</b> de la tarea y cuándo es, sin descripción ni materia.</p>
+        </form>
+      </div>
+
+      <div class="ajustes-seccion">
         <h3>Exportar al calendario del celular</h3>
         <p class="info-sync">Descarga un archivo .ics con tus tareas pendientes (y sus avisos) para abrirlo en Google Calendar o en el calendario del celular. Si lo vuelves a importar, se actualiza sin duplicar.</p>
         <label class="casilla"><input type="checkbox" id="ics-clases" checked> Incluir el horario de clases (18 semanas)</label>
@@ -357,6 +375,6 @@
     <div class="dialogo-pie"><button type="button" class="boton primario" data-cerrar>Listo</button></div>
   </dialog>
 
-  <script type="module" src="js/app.js?v=0.6.2"></script>
+  <script type="module" src="js/app.js?v=0.8.0"></script>
 </body>
 </html>
