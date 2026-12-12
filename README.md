@@ -3,7 +3,9 @@
 App web para llevar las materias, las notas y el promedio del semestre (ponderado por créditos).
 Funciona en el PC y en el celular, y se sincroniza cifrada con un repo privado de GitHub, igual que la app de finanzas.
 
-**Versión 0.8.0 · avisos al celular**
+**Versión 0.8.1 · avisos al celular**
+
+**Novedades de la 0.8.1:** al tocar un recordatorio se abre Semestre (antes podía enfocar otra de tus apps abierta en el navegador), y la copia sin internet ya no se dañaba si GitHub Pages respondía con un error.
 
 **Novedades de la 0.8.0 · avisos al celular aunque la app esté cerrada**
 - Un revisor en GitHub Actions manda los recordatorios de tus tareas a tu **ntfy**, con el mismo aviso que elegiste en cada una (a la hora, 15 min antes, 1 día antes…; sin hora, se cuenta desde las 8 a. m.).

@@ -1,5 +1,5 @@
 // Permite abrir la app sin internet. Siempre intenta traer la versión nueva primero.
-const CACHE = "semestre-v0.8.0";
+const CACHE = "semestre-v0.8.1";
 const ARCHIVOS = [
   "./", "index.html", "css/temas.css", "css/estilos.css", "css/gatitos.css", "js/app.js", "js/umbral.js", "js/calculos.js",
   "js/comun/sync.js", "js/comun/crypto.js", "js/comun/github.js", "js/comun/merge.js",
@@ -23,12 +23,16 @@ self.addEventListener("activate", (e) => {
 
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
-  if (e.request.method !== "GET" || url.origin !== location.origin) return; // GitHub API: nunca se cachea
+  // GitHub, ntfy y tus otras apps (mismo origen, otra carpeta): no se tocan ni se guardan aquí.
+  if (e.request.method !== "GET" || url.origin !== location.origin || !url.pathname.includes("/semestre-app/")) return;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, { cache: "no-cache" })
       .then((r) => {
-        const copia = r.clone();
-        caches.open(CACHE).then((c) => c.put(e.request, copia));
+        // Solo se guarda lo que llegó bien: un error de GitHub Pages no reemplaza la copia buena.
+        if (r.ok) {
+          const copia = r.clone();
+          caches.open(CACHE).then((c) => c.put(e.request, copia));
+        }
         return r;
       })
       .catch(() => caches.match(e.request, { ignoreSearch: true }))
@@ -40,8 +44,12 @@ self.addEventListener("notificationclick", (e) => {
   e.notification.close();
   e.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((ventanas) => {
-      for (const v of ventanas) if ("focus" in v) return v.focus();
-      return self.clients.openWindow("./#tareas");
+      const destino = new URL("./#tareas", self.registration.scope).href;
+      // Solo una ventana de Semestre (tus otras apps comparten el mismo origen).
+      for (const v of ventanas) {
+        if (v.url.startsWith(self.registration.scope) && "focus" in v) return v.focus();
+      }
+      return self.clients.openWindow(destino);
     })
   );
 });
