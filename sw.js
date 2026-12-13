@@ -1,7 +1,11 @@
 // Permite abrir la app sin internet. Siempre intenta traer la versión nueva primero.
-const CACHE = "semestre-v0.8.1";
+const CACHE = "semestre-v0.9.0";
 const ARCHIVOS = [
-  "./", "index.html", "css/temas.css", "css/estilos.css", "css/gatitos.css", "js/app.js", "js/umbral.js", "js/calculos.js",
+  "./", "index.html", "css/temas.css", "css/estilos.css", "css/gatitos.css",
+  "css/fuentes-sobrio.css", "css/movimiento.css", "js/apariencia.js", "js/movimiento.js",
+  "fuentes/plus-jakarta-sans-latin-wght-normal.woff2", "fuentes/plus-jakarta-sans-latin-wght-italic.woff2",
+  "fuentes/plus-jakarta-sans-latin-ext-wght-normal.woff2", "fuentes/plus-jakarta-sans-latin-ext-wght-italic.woff2",
+  "js/app.js", "js/umbral.js", "js/calculos.js",
   "js/comun/sync.js", "js/comun/crypto.js", "js/comun/github.js", "js/comun/merge.js",
   "js/comun/store.js", "js/comun/errors.js", "js/comun/documento.js", "js/registros.js", "js/legado.js",
   "js/nucleo.js", "js/fechas.js", "js/ics.js", "js/recordatorios.js",

@@ -161,6 +161,7 @@ export function abrirEstudiar({ tarea = "", toast = (t) => alert(t) } = {}) {
   if (!dlg) {
     dlg = document.createElement("dialog");
     dlg.id = "dialogo-umbral";
+    dlg.className = "mv-dialogo";
     document.body.append(dlg);
     dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
   }

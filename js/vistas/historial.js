@@ -6,6 +6,9 @@ import {
   historial, papaConEnCurso, ordenarSemestres, formatoNota, interpretarNota, estadoMateria,
 } from "../calculos.js";
 
+// Las cifras de arriba cuentan desde 0 la primera vez que se ven (efecto 7).
+const cuenta = (v, decimales = 0) => (Number.isFinite(v) ? ` data-mv-cuenta="${v}"${decimales ? ` data-mv-decimales="${decimales}"` : ""}` : "");
+
 const ETIQUETA = { aprobada: "Aprobada", reprobada: "Reprobada", "en-curso": "En curso", cancelada: "Cancelada" };
 
 export function pintarHistorial() {
@@ -24,14 +27,14 @@ export function pintarHistorial() {
     <section class="resumen resumen-4">
       <div class="tarjeta-dato destacada">
         <div class="etiqueta">PAPA</div>
-        <div class="valor" style="${color(h.papa)}">${formatoNota(h.papa)}</div>
+        <div class="valor" style="${color(h.papa)}"${cuenta(h.papa, 2)}>${formatoNota(h.papa)}</div>
         <div class="detalle">Todas las notas definitivas, incluidas repetidas y perdidas</div>
       </div>
-      <div class="tarjeta-dato"><div class="etiqueta">PA</div><div class="valor">${formatoNota(h.pa)}</div>
+      <div class="tarjeta-dato"><div class="etiqueta">PA</div><div class="valor"${cuenta(h.pa, 2)}>${formatoNota(h.pa)}</div>
         <div class="detalle">Solo la última nota de cada asignatura</div></div>
-      <div class="tarjeta-dato"><div class="etiqueta">Créditos aprobados</div><div class="valor">${h.creditosAprobados}</div>
+      <div class="tarjeta-dato"><div class="etiqueta">Créditos aprobados</div><div class="valor"${cuenta(h.creditosAprobados)}>${h.creditosAprobados}</div>
         <div class="detalle">de ${h.creditosCursados} cursados con nota</div></div>
-      <div class="tarjeta-dato"><div class="etiqueta">Semestres</div><div class="valor">${h.periodos.length}</div>
+      <div class="tarjeta-dato"><div class="etiqueta">Semestres</div><div class="valor"${cuenta(h.periodos.length)}>${h.periodos.length}</div>
         <div class="detalle">${h.materiasEnCurso ? `${h.materiasEnCurso} materia(s) en curso` : "sin materias en curso"}</div></div>
     </section>
     ${proyectado !== null ? `<p class="nota-proyeccion">Si las materias en curso terminaran con lo que llevas hoy, tu PAPA quedaría en <b>${formatoNota(proyectado)}</b>. Las materias en curso no cuentan en el PAPA ni en el PA hasta tener nota definitiva.</p>` : ""}
@@ -62,7 +65,7 @@ function htmlPeriodo(p, aprob) {
       <td><span class="estado-mini" data-estado="${f.estado}">${ETIQUETA[f.estado]}</span></td>
     </tr>`;
   }).join("");
-  return `<article class="periodo ${actual ? "actual" : ""}" data-semestre="${s.id}">
+  return `<article class="periodo mv-aparece ${actual ? "actual" : ""}" data-semestre="${s.id}">
     <header class="periodo-cabeza">
       <div><h3>${escapar(s.nombre)} ${chip}</h3>
         <div class="meta">Promedio del periodo <b>${formatoNota(p.promedio)}</b> · ${p.creditosAprobados} de ${p.creditosCursados} créditos aprobados${p.enCurso ? ` · ${p.enCurso} en curso` : ""}</div></div>

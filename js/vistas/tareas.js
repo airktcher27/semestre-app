@@ -1,6 +1,6 @@
 // Pestaña Tareas: cosas por hacer agrupadas por día (estilo Todoist), con listas propias.
 import {
-  estado, $, escapar, nuevoId, guardar, pintar, toast, antesDeCambio,
+  estado, $, escapar, nuevoId, guardar, pintar, pintarVivo, toast, antesDeCambio,
   PRIORIDADES, TIPOS_EVALUACION, COLORES, semestre, buscarLista, buscarTarea,
   infoDestino, mismoDestino, trabajoDeTarea, preferencia, guardarPreferencia, textoRecordatorio,
 } from "../nucleo.js";
@@ -110,7 +110,7 @@ function htmlResumen(hoy) {
         <span class="destacada-titulo">${escapar(ev.titulo || "(sin título)")}</span>
         <span class="destacada-detalle">${escapar(info.nombre)} · ${escapar(fechaRelativa(ev.fecha, hoy))}${ev.hora ? `, ${escapar(horaBonita(ev.hora))}` : ""}</span>
       </span>
-      <span class="destacada-cifra ${n <= 1 ? "palabra" : ""}">${cifra}${n > 1 ? "<small>días</small>" : ""}</span>
+      <span class="destacada-cifra ${n <= 1 ? "palabra" : ""}">${n > 1 ? `<span data-mv-cuenta="${n}">${cifra}</span><small>días</small>` : cifra}</span>
     </div>`;
   } else {
     const total = deHoy + hechasHoy;
@@ -120,7 +120,7 @@ function htmlResumen(hoy) {
         <span class="destacada-titulo">${total ? (deHoy ? `Te queda${deHoy === 1 ? "" : "n"} ${deHoy} para hoy.` : "Todo listo por hoy.") : "Nada agendado para hoy."}</span>
         <span class="destacada-detalle">Sin entregas ni parciales pendientes.</span>
       </span>
-      <span class="destacada-cifra">${hechasHoy}<small>hechas</small></span>
+      <span class="destacada-cifra"><span data-mv-cuenta="${hechasHoy}">${hechasHoy}</span><small>hechas</small></span>
     </div>`;
   }
 
@@ -128,15 +128,17 @@ function htmlResumen(hoy) {
   let papa = null, promedio = null;
   try { papa = papaConEnCurso(d.semestres, d.ajustes.notaAprobacion); } catch {}
   try { promedio = resumenSemestre(s)?.promedio ?? null; } catch {}
-  const mini = (etiqueta, cifra, detalle, alerta = false) => `<div class="mini-dato ${alerta ? "alerta" : ""}">
-    <span class="mini-etiqueta">${etiqueta}</span><span class="mini-cifra">${cifra}</span><span class="mini-detalle">${detalle}</span></div>`;
+  // cuenta: número que sube desde 0 la primera vez que se ve (efecto 7); decimales para la nota.
+  const mini = (etiqueta, cifra, detalle, alerta = false, cuenta = null) => `<div class="mini-dato ${alerta ? "alerta" : ""}">
+    <span class="mini-etiqueta">${etiqueta}</span><span class="mini-cifra"${cuenta === null ? "" : ` data-mv-cuenta="${cuenta.valor}"${cuenta.decimales ? ` data-mv-decimales="${cuenta.decimales}"` : ""}`}>${cifra}</span><span class="mini-detalle">${detalle}</span></div>`;
   const notaEtiqueta = papa !== null ? "PAPA" : "Promedio";
-  const notaCifra = formatoNota(papa !== null ? papa : promedio);
+  const notaValor = papa !== null ? papa : promedio;
+  const notaCifra = formatoNota(notaValor);
   return `${destacada}<div class="mini-datos">
-    ${mini("Para hoy", deHoy, hechasHoy ? `${hechasHoy} hecha${hechasHoy === 1 ? "" : "s"} hoy` : "pendientes")}
-    ${mini("Atrasadas", atrasadas, atrasadas ? "por reprogramar" : "al día", atrasadas > 0)}
-    ${mini("Próximos 7 días", semana, "tareas con fecha")}
-    ${mini(notaEtiqueta, notaCifra, escapar(s?.nombre || ""))}
+    ${mini("Para hoy", deHoy, hechasHoy ? `${hechasHoy} hecha${hechasHoy === 1 ? "" : "s"} hoy` : "pendientes", false, { valor: deHoy })}
+    ${mini("Atrasadas", atrasadas, atrasadas ? "por reprogramar" : "al día", atrasadas > 0, { valor: atrasadas })}
+    ${mini("Próximos 7 días", semana, "tareas con fecha", false, { valor: semana })}
+    ${mini(notaEtiqueta, notaCifra, escapar(s?.nombre || ""), false, Number.isFinite(notaValor) ? { valor: notaValor, decimales: 2 } : null)}
   </div>`;
 }
 
@@ -174,8 +176,8 @@ function htmlSeccion(sec, hoy) {
     ? `<button class="enlace-accion" data-accion="reprogramar">Reprogramar</button>`
     : "";
   return `
-  <section class="seccion ${plegada ? "plegada" : ""} ${sec.alerta ? "alerta" : ""}" data-seccion="${sec.id}" ${sec.fecha !== undefined ? `data-fecha="${sec.fecha ?? ""}"` : ""}>
-    <header class="seccion-cabeza">
+  <section class="seccion mv-aparece ${plegada ? "plegada" : ""} ${sec.alerta ? "alerta" : ""}" data-seccion="${sec.id}" ${sec.fecha !== undefined ? `data-fecha="${sec.fecha ?? ""}"` : ""}>
+    <header class="seccion-cabeza mv-fijo">
       <button class="seccion-plegar" data-accion="plegar" aria-label="Plegar sección"><span class="flecha">›</span></button>
       <h2>${escapar(sec.titulo)}</h2><span class="contador">${sec.tareas.length || ""}</span>
       <span class="espaciador"></span>${acciones}
@@ -205,7 +207,7 @@ function htmlTarea(t, sec, hoy) {
   }
   return `
   <div class="tarea ${t.hecha ? "hecha" : ""}" data-tarea="${t.id}">
-    <button class="check" style="--p:${p.color}" data-accion="completar" aria-label="${t.hecha ? "Marcar como pendiente" : "Completar"}: ${escapar(t.titulo)}" data-prioridad="${t.prioridad}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.3l2.6 2.6L12 5.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="check" style="--p:${p.color}" data-accion="completar" aria-label="${t.hecha ? "Marcar como pendiente" : "Completar"}: ${escapar(t.titulo)}" data-prioridad="${t.prioridad}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.3l2.6 2.6L12 5.5" pathLength="1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="tarea-cuerpo" data-accion="editar">
       <div class="tarea-titulo">${escapar(t.titulo)}</div>
       ${t.descripcion ? `<div class="tarea-desc">${escapar(t.descripcion)}</div>` : ""}
@@ -262,11 +264,19 @@ function completar(id) {
   t.hecha = !t.hecha;
   t.hechaEn = t.hecha ? new Date().toISOString() : null;
   guardar({ deshacible: true });
-  const fila = document.querySelector(`[data-tarea="${CSS.escape(id)}"]`);
-  if (fila && t.hecha && !verCompletadas) {
-    fila.classList.add("completando");
-    setTimeout(pintar, 280);
-  } else pintar();
+  const fila = document.querySelector(selectorTarea(id));
+  const completo = window.Movimiento?.nivel() === "completo";
+  if (fila && t.hecha) {
+    // El check se dibuja (efecto 12), la fila se desvanece y la lista se cierra deslizando (efecto 9).
+    fila.classList.add("hecha");
+    fila.querySelector(".check path")?.classList.add("mv-trazo");
+    const espera = completo ? 320 : 0;
+    if (verCompletadas) setTimeout(pintarVivo, espera);
+    else setTimeout(() => {
+      fila.classList.add("completando");
+      setTimeout(pintarVivo, 280);
+    }, espera);
+  } else pintarVivo();
   if (t.hecha) {
     const tr = trabajoDeTarea(t);
     const extra = tr && (tr.nota === null || tr.nota === undefined) ? " Cuando tengas la nota, ábrela y ponla." : "";
@@ -341,7 +351,7 @@ export function iniciarTareas() {
             if (!op) return;
             cerrar();
             if (op === "anadir") abrirComposer({ selector: selectorAnadir(sec.dataset.seccion), valores: valoresParaSeccion(sec) });
-            else { orden = op.replace("orden-", ""); guardarPreferencia("ordenTareas", orden); pintarTareas(); }
+            else { orden = op.replace("orden-", ""); guardarPreferencia("ordenTareas", orden); pintarVivo(); }
           });
         }, { ancho: 230 });
         break;
@@ -358,7 +368,7 @@ export function iniciarTareas() {
             const movidas = estado.datos.tareas.filter((t) => !t.hecha && t.fecha && t.fecha < hoy && pasaFiltro(t));
             movidas.forEach((t) => (t.fecha = x.dataset.fecha));
             guardar({ deshacible: true });
-            pintar();
+            pintarVivo();
             toast(`${movidas.length} tarea(s) reprogramada(s)`, { deshacer: true });
           });
         }, { ancho: 240 });
@@ -372,12 +382,12 @@ export function iniciarTareas() {
   $("#ver-completadas").addEventListener("change", (e) => {
     verCompletadas = e.target.checked;
     guardarPreferencia("verCompletadas", verCompletadas);
-    pintarTareas();
+    pintarVivo();
   });
   $("#orden-tareas").addEventListener("change", (e) => {
     orden = e.target.value;
     guardarPreferencia("ordenTareas", orden);
-    pintarTareas();
+    pintarVivo();
   });
 
   // Al cerrar el composer por clic afuera no se pierde nada: solo se cierra si está vacío.

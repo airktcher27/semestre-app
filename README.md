@@ -3,7 +3,14 @@
 App web para llevar las materias, las notas y el promedio del semestre (ponderado por créditos).
 Funciona en el PC y en el celular, y se sincroniza cifrada con un repo privado de GitHub, igual que la app de finanzas.
 
-**Versión 0.8.1 · avisos al celular**
+**Versión 0.9.0 · tema Sobrio y movimiento**
+
+**Novedades de la 0.9.0:**
+- Nuevo estilo **Sobrio** (panel claro, barra de abajo oscura, tarjetas pastel), con su **tono** a elegir en Ajustes. La letra va dentro de la app, así que funciona sin internet.
+- **Movimiento** en Ajustes: Completo, Suave (solo fundidos) o Apagado. Se comparte con tus otras apps de este equipo, igual que el estilo.
+- Con Completo: las tarjetas entran escalonadas al abrir, las pestañas se deslizan, el check se dibuja y la tarea se va deslizando, las listas se reacomodan con suavidad, las cifras cuentan desde 0 y las barras de lo evaluado se llenan.
+- Los títulos de cada día y de cada materia quedan fijos arriba mientras bajas, y aparece un botón para volver arriba.
+- La base común está en el repo `diseno-apps`; los 5 estilos de antes siguen igual.
 
 **Novedades de la 0.8.1:** al tocar un recordatorio se abre Semestre (antes podía enfocar otra de tus apps abierta en el navegador), y la copia sin internet ya no se dañaba si GitHub Pages respondía con un error.
 

@@ -1,6 +1,6 @@
 // Núcleo compartido entre las pestañas: estado, guardado, utilidades y catálogos.
 
-export const VERSION = "0.8.1";
+export const VERSION = "0.9.0";
 export const ESQUEMA = 2;
 
 export const estado = { datos: null };
@@ -9,11 +9,14 @@ export const estado = { datos: null };
 export const ganchos = {
   guardar: () => {},
   pintar: () => {},
+  pintarVivo: () => {},
   toast: () => {},
 };
 
 export const guardar = (opciones) => ganchos.guardar(opciones);
 export const pintar = () => ganchos.pintar();
+// Repinta y desliza las tareas y materias que cambiaron de lugar (listas vivas, efecto 9).
+export const pintarVivo = () => ganchos.pintarVivo();
 export const toast = (texto, opciones) => ganchos.toast(texto, opciones);
 
 export let anterior = null; // copia para "Deshacer"

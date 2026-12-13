@@ -1,6 +1,6 @@
 // Pestaña Notas: materias, trabajos, notas y promedio del semestre.
 import {
-  estado, $, escapar, nuevoId, guardar, pintar, toast, antesDeCambio,
+  estado, $, escapar, nuevoId, guardar, pintar, pintarVivo, toast, antesDeCambio,
   semestre, buscarMateria, tareaDeTrabajo, COLORES, TIPOS_EVALUACION, preferencia, guardarPreferencia,
 } from "../nucleo.js";
 import {
@@ -46,15 +46,17 @@ function pintarResumen() {
   const detalleProm = r.promedio === null
     ? "Aparece cuando califiquen algo"
     : `Ponderado por créditos · ${r.creditosConNota} de ${r.creditosTotales} créditos con notas`;
+  // Las cifras cuentan desde 0 la primera vez que se ven (efecto 7).
+  const cuenta = (v) => (Number.isFinite(v) ? ` data-mv-cuenta="${v}" data-mv-decimales="2"` : "");
   $("#resumen").innerHTML = `
     <div class="tarjeta-dato destacada">
       <div class="etiqueta">Promedio del semestre</div>
-      <div class="valor" style="${r.promedio !== null ? `color:var(--${est})` : ""}">${formatoNota(r.promedio)}</div>
+      <div class="valor" style="${r.promedio !== null ? `color:var(--${est})` : ""}"${cuenta(r.promedio)}>${formatoNota(r.promedio)}</div>
       <div class="detalle">${detalleProm}</div>
     </div>
-    <div class="tarjeta-dato"><div class="etiqueta">Materias</div><div class="valor">${r.materias}</div>
+    <div class="tarjeta-dato"><div class="etiqueta">Materias</div><div class="valor" data-mv-cuenta="${r.materias}">${r.materias}</div>
       <div class="detalle">${r.completas} con todas las notas</div></div>
-    <div class="tarjeta-dato"><div class="etiqueta">Créditos</div><div class="valor">${r.creditosTotales}</div>
+    <div class="tarjeta-dato"><div class="etiqueta">Créditos</div><div class="valor" data-mv-cuenta="${r.creditosTotales}">${r.creditosTotales}</div>
       <div class="detalle">${r.sinCreditos ? `${r.sinCreditos} materia(s) sin créditos` : "inscritos"}</div></div>`;
   $("#contador-materias").textContent = r.materias ? `${r.materias}` : "";
 }
@@ -69,8 +71,10 @@ function pintarMaterias() {
       <button class="boton primario" data-accion="nueva-materia">+ Agregar materia</button></div>`;
     return;
   }
-  cont.innerHTML = materias.map(htmlMateria).join("") + `<button class="materia-nueva" data-accion="nueva-materia">+ Agregar materia</button>`;
+  cont.innerHTML = materias.map(htmlMateria).join("") + `<button class="materia-nueva mv-vivo" data-accion="nueva-materia">+ Agregar materia</button>`;
 }
+
+const cuenta2 = (v) => (Number.isFinite(v) ? ` data-mv-cuenta="${v}" data-mv-decimales="2"` : "");
 
 function htmlMateria(m) {
   const r = resumenMateria(m);
@@ -115,8 +119,8 @@ function htmlMateria(m) {
   }).join("");
 
   return `
-  <article class="materia ${abierta ? "abierta" : ""} ${m.cancelada ? "cancelada" : ""}" data-materia="${m.id}" style="--color-materia:${m.color};--color-estado:var(--${est})">
-    <div class="materia-cabeza">
+  <article class="materia mv-aparece ${abierta ? "abierta" : ""} ${m.cancelada ? "cancelada" : ""}" data-materia="${m.id}" style="--color-materia:${m.color};--color-estado:var(--${est})">
+    <div class="materia-cabeza mv-fijo">
       <div class="materia-titulo">
         <h3>${escapar(m.nombre)}</h3>
         <div class="meta">${meta}</div>
@@ -124,13 +128,13 @@ function htmlMateria(m) {
       <button class="boton fantasma boton-icono" data-accion="editar-materia" title="Editar materia" aria-label="Editar ${escapar(m.nombre)}">✎</button>
     </div>
     <div class="materia-notas">
-      <div><div class="nota-etiqueta">Acumulada</div><div class="nota-grande">${formatoNota(r.acumulada)}</div></div>
-      <div><div class="nota-etiqueta">Sobre lo evaluado</div><div class="nota-chica">${formatoNota(r.promedioEvaluado)}</div></div>
+      <div><div class="nota-etiqueta">Acumulada</div><div class="nota-grande"${cuenta2(r.acumulada)}>${formatoNota(r.acumulada)}</div></div>
+      <div><div class="nota-etiqueta">Sobre lo evaluado</div><div class="nota-chica"${cuenta2(r.promedioEvaluado)}>${formatoNota(r.promedioEvaluado)}</div></div>
       <span class="chip-estado" data-estado="${est}">${chip}</span>
     </div>
     <div class="barra-progreso">
       <div class="barra-pista" role="progressbar" aria-valuenow="${r.evaluado}" aria-valuemin="0" aria-valuemax="100" aria-label="Porcentaje evaluado">
-        <div class="barra-relleno" style="width:${Math.min(100, r.evaluado)}%"></div>
+        <div class="barra-relleno mv-llena" style="width:${Math.min(100, r.evaluado)}%"></div>
       </div>
       <div class="barra-leyenda"><span>${formatoPorcentaje(r.evaluado)} evaluado</span><span>${formatoPorcentaje(r.pendiente)} pendiente</span></div>
     </div>
@@ -250,7 +254,7 @@ export function iniciarNotas() {
     for (const t of tareas) { t.destino = { tipo: "bandeja" }; t.evaluacion = null; }
     guardar({ deshacible: true });
     $("#dialogo-materia").close();
-    pintar();
+    pintarVivo();
     toast(`Borraste "${m.nombre}"`, { deshacer: true });
   });
 
@@ -325,7 +329,7 @@ export function iniciarNotas() {
         const tarea = tareaDeTrabajo(idT);
         if (tarea) tarea.evaluacion = null; // la tarea se conserva
         guardar({ deshacible: true });
-        pintar();
+        pintarVivo();
         toast(`Quitaste "${t.nombre}"`, { deshacer: true });
         break;
       }

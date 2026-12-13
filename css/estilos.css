@@ -870,3 +870,48 @@ html {
 .tarea-estudiar:hover { color: var(--acento); background: color-mix(in srgb, var(--acento) 12%, transparent); }
 @media (hover: none) { .tarea-estudiar { opacity: .75; } }
 #dialogo-umbral { max-width: 440px; }
+
+/* =====================================================================
+   0.9.0 · Tema Sobrio y movimiento (base común en diseno-apps)
+   ===================================================================== */
+
+/* Sobrio: la letra es más gruesa, tarjetas pastel y barra de abajo oscura. */
+html[data-estilo="sobrio"] h1 { font-weight: 700; letter-spacing: -0.01em; }
+html[data-estilo="sobrio"] :is(.destacada-titulo, .encabezado-seccion h2) { font-weight: 700; }
+html[data-estilo="sobrio"] :is(.mini-cifra, .destacada-cifra, .tarjeta-dato .valor, .nota-grande) { font-weight: 700; }
+html[data-estilo="sobrio"] .mini-dato:nth-child(4n + 1) { --tono-tarjeta: var(--tarjeta-1); }
+html[data-estilo="sobrio"] .mini-dato:nth-child(4n + 2) { --tono-tarjeta: var(--tarjeta-2); }
+html[data-estilo="sobrio"] .mini-dato:nth-child(4n + 3) { --tono-tarjeta: var(--tarjeta-3); }
+html[data-estilo="sobrio"] .mini-dato:nth-child(4n + 4) { --tono-tarjeta: var(--tarjeta-4); }
+html[data-estilo="sobrio"] .resumen > .tarjeta-dato:nth-child(4n + 1) { --tono-tarjeta: var(--tarjeta-1); }
+html[data-estilo="sobrio"] .resumen > .tarjeta-dato:nth-child(4n + 2) { --tono-tarjeta: var(--tarjeta-2); }
+html[data-estilo="sobrio"] .resumen > .tarjeta-dato:nth-child(4n + 3) { --tono-tarjeta: var(--tarjeta-3); }
+html[data-estilo="sobrio"] .resumen > .tarjeta-dato:nth-child(4n + 4) { --tono-tarjeta: var(--tarjeta-4); }
+html[data-estilo="sobrio"] :is(.mini-dato, .resumen > .tarjeta-dato) { background: var(--tono-tarjeta); color: var(--tinta-tarjeta); }
+html[data-estilo="sobrio"] :is(.mini-dato, .resumen > .tarjeta-dato) :is(.mini-etiqueta, .mini-detalle, .etiqueta, .detalle) { color: var(--tinta-tarjeta-suave); }
+html[data-estilo="sobrio"] .tarjeta-dato.destacada .valor:not([style*="color"]) { color: var(--tinta-tarjeta); }
+@media (max-width: 760px) {
+  html[data-estilo="sobrio"] .barra-inferior { background: var(--rail); border-top-color: transparent; padding-left: 8px; padding-right: 8px; }
+  html[data-estilo="sobrio"] .barra-inferior a { color: color-mix(in srgb, var(--on-rail) 60%, transparent); border-radius: 14px; padding: 4px 0; }
+  html[data-estilo="sobrio"] .barra-inferior a[aria-current="page"] { background: var(--accent); color: var(--on-accent); }
+}
+
+/* Presionar (efecto 3): los botones se encogen un poco al tocarlos. */
+:is(.boton, .filtro, .check, .segmentado button, .estilo-opcion, .materia-nueva, .anadir-tarea, .agregar-trabajo, .pestanas a, .barra-inferior a) {
+  transition: scale var(--dur-1, 120ms) var(--ease-salida, ease-out);
+}
+:is(.boton, .filtro, .check, .segmentado button, .estilo-opcion, .materia-nueva, .anadir-tarea, .agregar-trabajo, .pestanas a, .barra-inferior a):active {
+  scale: var(--mv-presiona, 0.97);
+}
+
+/* Menús (efecto 5): se abren con un fundido corto. */
+html:not([data-movimiento="apagado"]) .popover { transition: opacity var(--dur-2, 180ms) ease-out, translate var(--dur-2, 180ms) ease-out; }
+@starting-style { html:not([data-movimiento="apagado"]) .popover { opacity: 0; translate: 0 -4px; } }
+
+/* Títulos fijos (S8): dentro de la tarjeta de materia, el título queda sobre su fondo. */
+.seccion-cabeza.mv-fijo { background: var(--fondo); }
+.materia .mv-fijo { background: var(--superficie); }
+@supports (overflow: clip) { .materia { overflow: clip; } }
+
+/* Volver arriba (S7): en el celular queda encima de la barra de abajo. */
+@media (max-width: 760px) { :root { --mv-arriba-alto: 64px; } }
